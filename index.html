@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>رحلة الأبطال إلى حديقة الخير - الصف الثاني</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap');
+
+        :root {
+            --primary: #4f46e5;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .game-container {
+            background: white;
+            width: 100%;
+            max-width: 820px;
+            border-radius: 26px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14);
+            padding: 24px 20px;
+            text-align: center;
+            position: relative;
+            border: 5px solid #fff;
+            z-index: 10;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .score-badge {
+            background: #fef3c7;
+            color: #b45309;
+            padding: 5px 12px;
+            border-radius: 12px;
+            border: 2px solid #fbbf24;
+        }
+
+        .hero-badge {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 5px 12px;
+            border-radius: 12px;
+        }
+
+        .sound-toggle {
+            background: #f0fdf4;
+            color: #166534;
+            border: 2px solid #86efac;
+            padding: 5px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .title {
+            font-size: 1.9rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #4b5563;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .hero-input {
+            width: 85%;
+            max-width: 320px;
+            padding: 13px 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            outline: none;
+        }
+        .hero-input:focus { border-color: var(--primary); }
+
+        .gender-selector {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .gender-btn {
+            background: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 10px 22px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            color: #334155;
+        }
+        .gender-btn.active {
+            border-color: var(--primary);
+            background: #eef2ff;
+            color: var(--primary);
+            transform: scale(1.04);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.18rem;
+            font-weight: 800;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 5px 0 #3730a3;
+            touch-action: manipulation;
+        }
+        .btn:hover { transform: translateY(-2px); background: #4338ca; }
+        .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #3730a3; }
+
+        .btn-success { background: var(--secondary); box-shadow: 0 5px 0 #047857; }
+        .btn-success:hover { background: #059669; }
+
+        .btn-warning { background: var(--warning); box-shadow: 0 5px 0 #b45309; color: #fff; }
+        .btn-warning:hover { background: #d97706; }
+
+        .lesson-tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        .stage-type {
+            display: inline-block;
+            background: #fce7f3;
+            color: #be185d;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            margin-right: 6px;
+        }
+
+        .question-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 12px 0 18px;
+        }
+
+        .question-text {
+            font-size: 1.28rem;
+            font-weight: 800;
+            line-height: 1.5;
+            color: #111827;
+        }
+
+        .listen-q-btn {
+            background: #fef3c7;
+            color: #b45309;
+            border: 2px solid #fbbf24;
+            padding: 5px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .slide-in {
+            animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateX(-25px) scale(0.97); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .svg-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            background: #fff;
+            border-radius: 12px;
+            padding: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .svg-icon-sm {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+        .options-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+        }
+        @media (max-width: 550px) {
+            .options-row-3 { grid-template-columns: 1fr; }
+        }
+
+        .option-btn {
+            background: #f9fafb;
+            border: 3px solid #d1d5db;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #1f2937;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: right;
+            touch-action: manipulation;
+        }
+        .option-btn.center-opt {
+            justify-content: center;
+            text-align: center;
+            font-size: 1.3rem;
+            padding: 14px;
+        }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eef2ff; }
+        .option-btn.correct { background: #d1fae5; border-color: var(--secondary); color: #065f46; animation: popSuccess 0.35s ease; }
+        .option-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; animation: shake 0.4s; }
+
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .match-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .match-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .match-item {
+            background: #f8fafc;
+            border: 3px solid #cbd5e1;
+            padding: 9px 10px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: right;
+        }
+        .match-item.selected { border-color: #f59e0b; background: #fef3c7; transform: scale(1.02); }
+        .match-item.matched { border-color: #10b981; background: #d1fae5; color: #065f46; opacity: 0.88; pointer-events: none; }
+
+        .boxes-grid {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        .mystery-box {
+            width: 205px;
+            min-height: 155px;
+            background: linear-gradient(145deg, #f59e0b, #ea580c);
+            border-radius: 22px;
+            border: 4px solid #fef3c7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(234, 88, 12, 0.35);
+            transition: transform 0.3s;
+            color: white;
+            padding: 12px;
+        }
+        .mystery-box:hover:not(.opened) { transform: scale(1.05) rotate(-2deg); }
+        .mystery-box.opened {
+            background: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+            font-weight: 800;
+            pointer-events: none;
+            animation: popSuccess 0.45s ease;
+        }
+        .box-label { font-size: 1.1rem; font-weight: 800; margin-top: 8px; }
+        .box-text { font-size: 1.05rem; line-height: 1.45; margin-top: 8px; }
+
+        .verse-card {
+            background: #f0f9ff;
+            border: 3px solid #7dd3fc;
+            border-radius: 20px;
+            padding: 20px 14px;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0c4a6e;
+            margin: 10px auto 14px;
+        }
+
+        .tf-card {
+            background: #faf5ff;
+            border: 3px solid #d8b4fe;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #4c1d95;
+        }
+
+        .order-target {
+            min-height: 58px;
+            background: #f0fdf4;
+            border: 3px dashed #86efac;
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .order-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .word-chip {
+            background: #eef2ff;
+            border: 2px solid #6366f1;
+            color: #312e81;
+            padding: 9px 16px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .word-chip:hover { background: #c7d2fe; transform: translateY(-2px); }
+        .word-chip.placed { background: #d1fae5; border-color: #10b981; color: #065f46; }
+
+        .feedback-box {
+            margin: 12px 0;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .replay-btn {
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 2px solid #818cf8;
+            padding: 5px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .voice-hint {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="game-container">
+    <!-- شاشة البداية -->
+    <div id="start-screen">
+        <h1 class="title">رحلة الأبطال إلى حديقة الخير</h1>
+        <p class="subtitle">
+            مراجعة تفاعلية شاملة ومشوقة لطلاب <strong>الصف الثاني الأساسي</strong><br>
+            اكتب اسمك واختر (بطل أو بطلة) لتبدأ المغامرة!
+        </p>
+        <input type="text" id="hero-name-input" class="hero-input" placeholder="اكتب اسمك هنا..." maxlength="20">
+        
+        <div class="gender-selector">
+            <button type="button" class="gender-btn active" id="btn-boy" onclick="selectGender('boy')">
+                <span id="icon-boy-preview"></span> بطل
+            </button>
+            <button type="button" class="gender-btn" id="btn-girl" onclick="selectGender('girl')">
+                <span id="icon-girl-preview"></span> بطلة
+            </button>
+        </div>
+
+        <button class="btn" onclick="startGame()">ابدأ المغامرة الآن</button>
+        <div class="voice-hint" id="voice-status"></div>
+    </div>
+
+    <!-- شاشة اللعب -->
+    <div id="game-screen" class="hidden">
+        <div class="stats-bar">
+            <div class="hero-badge"><span id="hero-title-label">البطل</span>: <span id="display-hero-name"></span></div>
+            <div id="stage-counter">المرحلة 1 من 6</div>
+            <div class="score-badge">النقاط: <span id="score">0</span></div>
+            <button class="sound-toggle" id="sound-btn" onclick="toggleSound()">🔊 الصوت: يعمل</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div>
+            <span class="lesson-tag" id="lesson-tag"></span>
+            <span class="stage-type" id="stage-type"></span>
+        </div>
+
+        <div class="question-row">
+            <div class="question-text" id="question-text"></div>
+            <button class="listen-q-btn" onclick="speakArabic(currentQuestionSpeech)">🔊 استمع للسؤال</button>
+        </div>
+
+        <div id="interactive-area"></div>
+
+        <div class="feedback-box" id="feedback"></div>
+        <button class="btn btn-warning hidden" id="sub-next-btn"></button>
+        <button class="btn btn-success hidden" id="next-btn" onclick="nextStage()">المرحلة التالية ⬅️</button>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="result-screen" class="hidden">
+        <h1 class="title" id="result-title"></h1>
+        <p class="subtitle" id="result-text"></p>
+        <div class="score-badge" style="display:inline-block; font-size:1.5rem; margin-bottom:22px;">
+            مجموع النقاط: <span id="final-score">0</span>
+        </div><br>
+        <button class="btn" onclick="restartGame()">العب مرة أخرى</button>
+        <button class="replay-btn" style="margin-right:8px; padding:12px 18px; font-size:1rem;" onclick="speakArabic(lastSpokenText)">🔊 استمع للتهنئة</button>
+    </div>
+</div>
+
+<script>
+    // مكتبة الرسوم الكرتونية ثنائية الأبعاد بدون ملامح (SVG)
+    const SVGs = {
+        boy: `<svg class="svg-icon-sm" viewBox="0 0 64 64"><circle cx="32" cy="20" r="11" fill="#fde68a" stroke="#d97706" stroke-width="2"/><path d="M16 54c0-10 7-18 16-18s16 8 16 18z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/></svg>`,
+        girl: `<svg class="svg-icon-sm" viewBox="0 0 64 64"><path d="M18 28c0-10 6-18 14-18s14 8 14 18l4 18H14z" fill="#f472b6" stroke="#be185d" stroke-width="2"/><circle cx="32" cy="22" r="10" fill="#fde68a" stroke="#d97706" stroke-width="2"/></svg>`,
+        tree: `<svg class="svg-icon" viewBox="0 0 64 64"><rect x="27" y="38" width="10" height="18" rx="3" fill="#92400e"/><circle cx="32" cy="26" r="16" fill="#22c55e"/><circle cx="22" cy="30" r="10" fill="#16a34a"/><circle cx="42" cy="30" r="10" fill="#16a34a"/></svg>`,
+        trash: `<svg class="svg-icon" viewBox="0 0 64 64"><rect x="18" y="20" width="28" height="34" rx="4" fill="#94a3b8"/><rect x="14" y="14" width="36" height="6" rx="3" fill="#64748b"/><line x1="26" y1="26" x2="26" y2="48" stroke="#f8fafc" stroke-width="3"/><line x1="38" y1="26" x2="38" y2="48" stroke="#f8fafc" stroke-width="3"/></svg>`,
+        greeting: `<svg class="svg-icon" viewBox="0 0 64 64"><circle cx="22" cy="22" r="8" fill="#fde68a"/><path d="M12 52c0-8 4-14 10-14s10 6 10 14z" fill="#38bdf8"/><circle cx="44" cy="22" r="8" fill="#fde68a"/><path d="M34 52c0-8 4-14 10-14s10 6 10 14z" fill="#34d399"/><path d="M28 32l8-6" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg>`,
+        elder: `<svg class="svg-icon" viewBox="0 0 64 64"><circle cx="26" cy="20" r="9" fill="#fde68a"/><path d="M14 54c0-10 5-18 12-18s12 8 12 18z" fill="#64748b"/><path d="M44 30v24M40 30c0-4 8-4 8 0" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+        gift: `<svg class="svg-icon" viewBox="0 0 64 64"><rect x="14" y="24" width="36" height="30" rx="4" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><rect x="10" y="18" width="44" height="10" rx="3" fill="#f59e0b"/><rect x="28" y="18" width="8" height="36" fill="#ef4444"/><circle cx="25" cy="14" r="5" fill="#ef4444"/><circle cx="39" cy="14" r="5" fill="#ef4444"/></svg>`,
+        heart: `<svg class="svg-icon" viewBox="0 0 64 64"><path d="M32 52S12 38 12 24a10 10 0 0120-2 10 10 0 0120 2c0 14-20 28-20 28z" fill="#f43f5e"/></svg>`,
+        clean: `<svg class="svg-icon" viewBox="0 0 64 64"><rect x="16" y="20" width="32" height="24" rx="10" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/><circle cx="48" cy="18" r="5" fill="#bae6fd"/><circle cx="52" cy="30" r="3" fill="#bae6fd"/><circle cx="14" cy="46" r="4" fill="#bae6fd"/></svg>`,
+        sun: `<svg class="svg-icon" viewBox="0 0 64 64"><g fill="#f59e0b"><polygon points="32,4 28,15 36,15"/><polygon points="32,60 28,49 36,49"/><polygon points="4,32 15,28 15,36"/><polygon points="60,32 49,28 49,36"/><polygon points="12,12 17,22 22,17"/><polygon points="52,12 42,17 47,22"/><polygon points="12,52 22,47 17,42"/><polygon points="52,52 47,42 42,47"/></g><circle cx="32" cy="32" r="14" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/></svg>`,
+        house: `<svg class="svg-icon" viewBox="0 0 64 64"><path d="M10 30L32 12l22 18v24H10z" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><path d="M6 32L32 10l26 22" fill="none" stroke="#ef4444" stroke-width="6" stroke-linejoin="round"/><rect x="25" y="38" width="14" height="16" rx="2" fill="#92400e"/></svg>`,
+        sheep: `<svg class="svg-icon" viewBox="0 0 64 64"><circle cx="24" cy="30" r="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><circle cx="38" cy="30" r="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><circle cx="32" cy="24" r="11" fill="#f1f5f9"/><circle cx="16" cy="32" r="7" fill="#334155"/><rect x="22" y="40" width="5" height="12" fill="#334155"/><rect x="37" y="40" width="5" height="12" fill="#334155"/></svg>`,
+        check: `<svg class="svg-icon-sm" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#10b981"/><path d="M20 33l8 8 16-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        cross: `<svg class="svg-icon-sm" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ef4444"/><path d="M22 22l20 20M42 22L22 42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`,
+        family: `<svg class="svg-icon" viewBox="0 0 64 64"><circle cx="20" cy="24" r="7" fill="#fde68a"/><path d="M12 52c0-8 4-14 8-14s8 6 8 14z" fill="#3b82f6"/><circle cx="44" cy="24" r="7" fill="#fde68a"/><path d="M36 52c0-8 4-14 8-14s8 6 8 14z" fill="#ec4899"/><circle cx="32" cy="34" r="5" fill="#fde68a"/><path d="M26 52c0-5 2-9 6-9s6 4 6 9z" fill="#10b981"/></svg>`
+    };
+
+    document.getElementById('icon-boy-preview').innerHTML = SVGs.boy;
+    document.getElementById('icon-girl-preview').innerHTML = SVGs.girl;
+
+    let heroName = "البطل";
+    let gender = "boy";
+    let currentStage = 0;
+    let score = 0;
+    let soundEnabled = true;
+    let lastSpokenText = "";
+    let currentQuestionSpeech = "";
+    const totalStages = 6;
+
+    function g(boyText, girlText) {
+        return gender === 'girl' ? girlText : boyText;
+    }
+
+    function selectGender(val) {
+        gender = val;
+        document.getElementById('btn-boy').classList.toggle('active', val === 'boy');
+        document.getElementById('btn-girl').classList.toggle('active', val === 'girl');
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // إيقاظ الصوت لمتصفحات ويندوز وأندرويد وآيفون (Safari)
+    function unlockAudio() {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if ('speechSynthesis' in window) {
+                const silent = new SpeechSynthesisUtterance('');
+                silent.volume = 0;
+                window.speechSynthesis.speak(silent);
+            }
+        } catch (e) {}
+    }
+
+    let arabicVoice = null;
+    function loadVoices() {
+        if (!('speechSynthesis' in window)) {
+            document.getElementById('voice-status').textContent = "ملاحظة: متصفحك لا يدعم النطق الآلي، ستعمل النغمات والمؤثرات البصرية.";
+            return;
+        }
+        const voices = window.speechSynthesis.getVoices();
+        arabicVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar')) || null;
+        if (!arabicVoice && voices.length > 0) {
+            document.getElementById('voice-status').textContent = "لأفضل صوت عربي على الآيفون والأندرويد والويندوز، تأكد من تفعيل حزمة اللغة العربية في الجهاز.";
+        } else {
+            document.getElementById('voice-status').textContent = "";
+        }
+    }
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakArabic(text, delay = 0) {
+        lastSpokenText = text;
+        if (!soundEnabled || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            setTimeout(() => {
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = arabicVoice ? arabicVoice.lang : 'ar-SA';
+                if (arabicVoice) utter.voice = arabicVoice;
+                utter.rate = 0.88;
+                utter.pitch = 1.05;
+                utter.volume = 1;
+                window.speechSynthesis.speak(utter);
+            }, delay);
+        } catch (e) {}
+    }
+
+    function setQuestion(displayText, speechText) {
+        document.getElementById('question-text').textContent = displayText;
+        currentQuestionSpeech = speechText || displayText;
+        // قراءة السؤال تلقائياً فور بدئه مع فاصل بسيط بعد نغمة الانتقال
+        speakArabic(currentQuestionSpeech, 350);
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 الصوت: يعمل' : '🔇 الصوت: متوقف';
+        if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            if (type === 'win') {
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.11);
+                    gain.gain.setValueAtTime(0.22, now + i * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.11 + 0.3);
+                    osc.start(now + i * 0.11); osc.stop(now + i * 0.11 + 0.3);
+                });
+            } else if (type === 'pop') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now); osc.stop(now + 0.15);
+            } else if (type === 'wrong') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.setValueAtTime(150, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now); osc.stop(now + 0.35);
+            } else if (type === 'next') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.setValueAtTime(750, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now); osc.stop(now + 0.2);
+            }
+        } catch (e) {}
+    }
+
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    function launchConfetti(count = 75) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        confettiParticles = [];
+        const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6', '#ec4899'];
+        for (let i = 0; i < count; i++) {
+            confettiParticles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height * 0.4,
+                r: Math.random() * 6 + 4,
+                d: Math.random() * 4 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            });
+        }
+        requestAnimationFrame(drawConfetti);
+    }
+    function drawConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+            p.y += p.d;
+            p.x += Math.sin(p.y * 0.05);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        confettiParticles = confettiParticles.filter(p => p.y < canvas.height + 20);
+        if (confettiParticles.length > 0) requestAnimationFrame(drawConfetti);
+    }
+
+    function startGame() {
+        const input = document.getElementById('hero-name-input').value.trim();
+        heroName = input !== "" ? input : g("البطل", "البطلة");
+        currentStage = 0;
+        score = 0;
+        document.getElementById('hero-title-label').textContent = g("البطل", "البطلة");
+        document.getElementById('display-hero-name').textContent = heroName;
+        document.getElementById('score').textContent = score;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+
+        unlockAudio();
+        playTone('next');
+        loadStage();
+    }
+
+    function restartGame() {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    function updateScore(pts) {
+        score += pts;
+        document.getElementById('score').textContent = score;
+    }
+
+    function setFeedback(msg, isSuccess = true, showReplay = false) {
+        const fb = document.getElementById('feedback');
+        fb.style.color = isSuccess ? '#065f46' : '#991b1b';
+        fb.innerHTML = `<span>${msg}</span>` + (showReplay ? `<button class="replay-btn" onclick="speakArabic(lastSpokenText)">🔊 استمع</button>` : '');
+    }
+
+    function showNextButton() {
+        document.getElementById('sub-next-btn').classList.add('hidden');
+        document.getElementById('next-btn').classList.remove('hidden');
+        launchConfetti();
+        playTone('win');
+    }
+
+    function loadStage() {
+        document.getElementById('stage-counter').textContent = `المرحلة ${currentStage + 1} من ${totalStages}`;
+        document.getElementById('progress-bar').style.width = `${(currentStage / totalStages) * 100}%`;
+        document.getElementById('feedback').innerHTML = '';
+        document.getElementById('sub-next-btn').classList.add('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+        const area = document.getElementById('interactive-area');
+        area.innerHTML = '';
+
+        if (currentStage === 0) stage1_MCQ(area);
+        else if (currentStage === 1) stage2_Matching(area);
+        else if (currentStage === 2) stage3_MysteryBoxes(area);
+        else if (currentStage === 3) stage4_FullSurah(area);
+        else if (currentStage === 4) stage5_OrderHadith(area);
+        else if (currentStage === 5) stage6_TrueFalseSeries(area);
+    }
+
+    // المرحلة 1: اختيار من متعدد
+    function stage1_MCQ(area) {
+        document.getElementById('lesson-tag').textContent = "درس: أحب الخير";
+        document.getElementById('stage-type').textContent = g("اختر الإجابة الصحيحة", "اختاري الإجابة الصحيحة");
+        setQuestion(
+            "أي من السلوكات التالية يُعبّر عن حفظ اللسان واليد معاً؟",
+            `يا ${heroName}، أي من السلوكات التالية يعبر عن حفظ اللسان واليد معاً؟`
+        );
+
+        const opts = [
+            { svg: SVGs.tree, text: "أقول الكلام الطيب ولا أرمي المهملات في الحديقة", correct: true },
+            { svg: SVGs.trash, text: "أرمي المهملات في الحديقة وألقي التحية", correct: false },
+            { svg: SVGs.elder, text: "أقول الكلام السيئ وأساعد كبار السن", correct: false },
+            { svg: SVGs.clean, text: "أتشاجر مع أصدقائي ولا أهتم بنظافتي", correct: false }
+        ];
+        const grid = document.createElement('div');
+        grid.className = 'options-grid slide-in';
+
+        opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `${opt.svg}<span>${opt.text}</span>`;
+            btn.onclick = () => {
+                if (opt.correct) {
+                    btn.classList.add('correct');
+                    grid.querySelectorAll('button').forEach(b => b.disabled = true);
+                    updateScore(20);
+                    const msg = `${g("أحسنت يا", "أحسنتِ يا")} ${heroName}! الإجابة الصحيحة هي: أقول الكلام الطيب ولا أرمي المهملات في الحديقة.`;
+                    setFeedback(msg, true, true);
+                    speakArabic(msg);
+                    showNextButton();
+                } else {
+                    btn.classList.add('wrong');
+                    playTone('wrong');
+                    const retry = `${g("حاول مرة أخرى يا", "حاولي مرة أخرى يا")} ${heroName}!`;
+                    setFeedback(retry, false);
+                    speakArabic(retry);
+                }
+            };
+            grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+    }
+
+    // المرحلة 2: توصيل
+    function stage2_Matching(area) {
+        document.getElementById('lesson-tag').textContent = "دروس: التحية وحب الخير";
+        document.getElementById('stage-type').textContent = g("صِلْ بين السلوك والمعنى", "صِلي بين السلوك والمعنى");
+        setQuestion(
+            `يا ${heroName}، ${g("اضغط على", "اضغطي على")} عبارة من اليمين ثم ما يناسبها من اليسار:`,
+            `يا ${heroName}، ${g("اضغط على", "اضغطي على")} عبارة من اليمين ثم ما يناسبها من اليسار.`
+        );
+
+        const pairs = [
+            { id: 1, leftSvg: SVGs.greeting, left: "أُلقي التحية بوجه بشوش", rightSvg: SVGs.boy, right: "على الكبير والصغير" },
+            { id: 2, leftSvg: SVGs.clean, left: "أهتم بنظافتي الشخصية", rightSvg: SVGs.check, right: "فأقلّم أظفاري بانتظام" },
+            { id: 3, leftSvg: SVGs.elder, left: "أُحسن إلى كبار السن", rightSvg: SVGs.heart, right: "بمساعدتهم واحترامهم" },
+            { id: 4, leftSvg: SVGs.gift, left: "أُفرح اليتيم بهدية", rightSvg: SVGs.house, right: "وأقول له كلمة طيبة" }
+        ];
+
+        let selectedLeft = null;
+        let matchedCount = 0;
+
+        const container = document.createElement('div');
+        container.className = 'match-container slide-in';
+        const leftCol = document.createElement('div'); leftCol.className = 'match-col';
+        const rightCol = document.createElement('div'); rightCol.className = 'match-col';
+
+        const shuffledRight = [...pairs].sort(() => Math.random() - 0.5);
+
+        pairs.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'match-item';
+            el.innerHTML = `${p.leftSvg}<span>${p.left}</span>`;
+            el.onclick = () => {
+                if (el.classList.contains('matched')) return;
+                leftCol.querySelectorAll('.match-item').forEach(i => i.classList.remove('selected'));
+                el.classList.add('selected');
+                selectedLeft = { id: p.id, el, fullText: `${p.left} ${p.right}` };
+                playTone('pop');
+            };
+            leftCol.appendChild(el);
+        });
+
+        shuffledRight.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'match-item';
+            el.innerHTML = `${p.rightSvg}<span>${p.right}</span>`;
+            el.onclick = () => {
+                if (!selectedLeft || el.classList.contains('matched')) return;
+                if (selectedLeft.id === p.id) {
+                    el.classList.add('matched');
+                    selectedLeft.el.classList.add('matched');
+                    selectedLeft.el.classList.remove('selected');
+                    const spoken = selectedLeft.fullText;
+                    selectedLeft = null;
+                    matchedCount++;
+                    updateScore(5);
+                    playTone('pop');
+                    launchConfetti(20);
+                    const msg = `${g("ممتاز يا", "ممتازة يا")} ${heroName}! الإجابة الصحيحة: ${spoken}`;
+                    setFeedback(msg, true, true);
+                    speakArabic(msg);
+                    if (matchedCount === pairs.length) {
+                        setTimeout(() => {
+                            const doneMsg = `${g("رائع يا", "رائعة يا")} ${heroName}! ${g("أنهيت", "أنهيتِ")} التوصيل بنجاح.`;
+                            setFeedback(doneMsg, true, true);
+                            showNextButton();
+                        }, 1000);
+                    }
+                } else {
+                    playTone('wrong');
+                    setFeedback(`ليست مطابقة يا ${heroName}، ${g("جرب أخرى", "جربي أخرى")}!`, false);
+                }
+            };
+            rightCol.appendChild(el);
+        });
+
+        container.appendChild(leftCol);
+        container.appendChild(rightCol);
+        area.appendChild(container);
+    }
+
+    // المرحلة 3: صناديق المفاجآت الناطقة
+    function stage3_MysteryBoxes(area) {
+        document.getElementById('lesson-tag').textContent = "دروس: نعم الله وخير البيوت";
+        document.getElementById('stage-type').textContent = "صناديق المفاجآت الناطقة";
+        setQuestion(
+            `يا ${heroName}، ${g("اضغط على", "اضغطي على")} كل صندوق لتسمع الكنز المخبأ بداخله!`,
+            `يا ${heroName}، ${g("اضغط على", "اضغطي على")} كل صندوق لتسمع المعلومة المخبأة بداخله.`
+        );
+
+        const surprises = [
+            { svg: SVGs.sun, text: "الضُّحى هو: أوَّلُ النَّهارِ.", speak: "الضحى هو أول النهار." },
+            { svg: SVGs.heart, text: "اليتيمُ هو: الصَّغيرُ الذي ماتَ أبوهُ.", speak: "اليتيم هو الصغير الذي مات أبوه." },
+            { svg: SVGs.house, text: "أحبُّ البيوتِ إلى اللهِ: بيتٌ يُكرَمُ فيهِ يتيمٌ.", speak: "أحب البيوت إلى الله تعالى بيت يكرم فيه يتيم." }
+        ];
+
+        let openedCount = 0;
+        const grid = document.createElement('div');
+        grid.className = 'boxes-grid slide-in';
+
+        surprises.forEach((s, idx) => {
+            const box = document.createElement('div');
+            box.className = 'mystery-box';
+            box.innerHTML = `${SVGs.gift}<div class="box-label">${g("افتح", "افتحي")} الصندوق ${idx + 1}</div>`;
+            box.onclick = () => {
+                if (box.classList.contains('opened')) return;
+                box.classList.add('opened');
+                box.innerHTML = `${s.svg}<div class="box-text">${s.text}</div>`;
+                openedCount++;
+                updateScore(10);
+                playTone('pop');
+                launchConfetti(35);
+                const msg = `${g("رائع يا", "رائعة يا")} ${heroName}! ${s.speak}`;
+                setFeedback(`${s.text} (+10 نقاط)`, true, true);
+                speakArabic(msg);
+
+                if (openedCount === surprises.length) {
+                    setTimeout(() => {
+                        setFeedback(`${g("أبدعت يا", "أبدعتِ يا")} ${heroName}! ${g("فتحت", "فتحتِ")} كل الصناديق!`, true, true);
+                        showNextButton();
+                    }, 1200);
+                }
+            };
+            grid.appendChild(box);
+        });
+        area.appendChild(grid);
+    }
+
+    // المرحلة 4: سورة الضحى كاملة
+    function stage4_FullSurah(area) {
+        const verses = [
+            { text: "﴿وَالضُّحَىٰ﴾", fixed: true, full: "والضحى" },
+            { text: "﴿وَاللَّيْلِ إِذَا ........﴾", ans: "سَجَىٰ", opts: ["سَجَىٰ", "قَلَىٰ", "فَهَدَىٰ"], full: "والليل إذا سجى" },
+            { text: "﴿مَا وَدَّعَكَ رَبُّكَ وَمَا ........﴾", ans: "قَلَىٰ", opts: ["تَنْهَرْ", "قَلَىٰ", "الْأُولَىٰ"], full: "ما ودعك ربك وما قلى" },
+            { text: "﴿وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ ........﴾", ans: "الْأُولَىٰ", opts: ["الْأُولَىٰ", "فَآوَىٰ", "سَجَىٰ"], full: "وللآخرة خير لك من الأولى" },
+            { text: "﴿وَلَسَوْفَ يُعْطِيكَ رَبُّكَ ........﴾", ans: "فَتَرْضَىٰ", opts: ["فَتَرْضَىٰ", "فَأَغْنَىٰ", "قَلَىٰ"], full: "ولسوف يعطيك ربك فترضى" },
+            { text: "﴿أَلَمْ يَجِدْكَ يَتِيمًا ........﴾", ans: "فَآوَىٰ", opts: ["فَحَدِّثْ", "تَقْهَرْ", "فَآوَىٰ"], full: "ألم يجدك يتيما فآوى" },
+            { text: "﴿وَوَجَدَكَ ضَالًّا ........﴾", ans: "فَهَدَىٰ", opts: ["فَهَدَىٰ", "سَجَىٰ", "تَنْهَرْ"], full: "ووجدك ضالا فهدى" },
+            { text: "﴿وَوَجَدَكَ عَائِلًا ........﴾", ans: "فَأَغْنَىٰ", opts: ["قَلَىٰ", "فَأَغْنَىٰ", "الْأُولَىٰ"], full: "ووجدك عائلا فأغنى" },
+            { text: "﴿فَأَمَّا الْيَتِيمَ فَلَا ........﴾", ans: "تَقْهَرْ", opts: ["تَقْهَرْ", "فَآوَىٰ", "فَتَرْضَىٰ"], full: "فأما اليتيم فلا تقهر" },
+            { text: "﴿وَأَمَّا السَّائِلَ فَلَا ........﴾", ans: "تَنْهَرْ", opts: ["فَأَغْنَىٰ", "تَنْهَرْ", "قَلَىٰ"], full: "وأما السائل فلا تنهر" },
+            { text: "﴿وَأَمَّا بِنِعْمَةِ رَبِّكَ ........﴾", ans: "فَحَدِّثْ", opts: ["فَحَدِّثْ", "سَجَىٰ", "فَهَدَىٰ"], full: "وأما بنعمة ربك فحدث" }
+        ];
+        let vIdx = 1;
+        const subBtn = document.getElementById('sub-next-btn');
+
+        function renderVerse() {
+            area.innerHTML = '';
+            subBtn.classList.add('hidden');
+            document.getElementById('feedback').innerHTML = '';
+
+            const v = verses[vIdx];
+            document.getElementById('lesson-tag').textContent = "درس: سورة الضحى كاملة";
+            document.getElementById('stage-type').textContent = `الآية ${vIdx + 1} من ${verses.length}`;
+            const qDisplay = `${g("اختر", "اختاري")} الكلمة المناسبة لإكمال الآية يا ${heroName}:`;
+            setQuestion(qDisplay, `${qDisplay} ${v.text.replace('........', 'فراغ')}`);
+
+            const wrap = document.createElement('div');
+            wrap.className = 'slide-in';
+
+            const card = document.createElement('div');
+            card.className = 'verse-card';
+            card.textContent = v.text;
+            wrap.appendChild(card);
+
+            const grid = document.createElement('div');
+            grid.className = 'options-row-3';
+            v.opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn center-opt';
+                btn.textContent = opt;
+                btn.onclick = () => {
+                    if (opt === v.ans) {
+                        btn.classList.add('correct');
+                        grid.querySelectorAll('button').forEach(b => b.disabled = true);
+                        card.textContent = v.text.replace('........', v.ans);
+                        updateScore(5);
+                        playTone('win');
+                        launchConfetti(28);
+                        const msg = `${g("ممتاز يا", "ممتازة يا")} ${heroName}! الإجابة الصحيحة: ${v.full}`;
+                        setFeedback(msg, true, true);
+                        speakArabic(msg);
+
+                        if (vIdx + 1 < verses.length) {
+                            subBtn.textContent = `الآية التالية (${vIdx + 2} من ${verses.length}) ⬅️`;
+                            subBtn.classList.remove('hidden');
+                            subBtn.onclick = () => {
+                                playTone('next');
+                                vIdx++;
+                                renderVerse();
+                            };
+                        } else {
+                            setFeedback(`ما شاء الله عليك يا ${heroName}! ${g("أكملت", "أكملتِ")} سورة الضحى كاملة بنجاح!`, true, true);
+                            showNextButton();
+                        }
+                    } else {
+                        btn.classList.add('wrong');
+                        playTone('wrong');
+                        const retry = `${g("حاول مرة أخرى يا", "حاولي مرة أخرى يا")} ${heroName}!`;
+                        setFeedback(retry, false);
+                        speakArabic(retry);
+                    }
+                };
+                grid.appendChild(btn);
+            });
+            wrap.appendChild(grid);
+            area.appendChild(wrap);
+        }
+        renderVerse();
+    }
+
+    // المرحلة 5: ترتيب كلمات الحديث (مع كلمة "كهاتين")
+    function stage5_OrderHadith(area) {
+        document.getElementById('lesson-tag').textContent = "درس: خير البيوت";
+        document.getElementById('stage-type').textContent = g("رتِّب كلمات الحديث", "رتِّبي كلمات الحديث");
+        setQuestion(
+            `${g("رتِّب", "رتِّبي")} كلمات الحديث الشريف يا ${heroName}:`,
+            `يا ${heroName}، ${g("رتب", "رتبي")} كلمات الحديث الشريف بالترتيب الصحيح.`
+        );
+
+        const correctOrder = ["أنا", "وكافل", "اليتيم", "في", "الجنة", "كهاتين"];
+        const shuffled = [...correctOrder].sort(() => Math.random() - 0.5);
+        let currentPos = 0;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'slide-in';
+        const target = document.createElement('div'); target.className = 'order-target';
+        const pool = document.createElement('div'); pool.className = 'order-pool';
+
+        shuffled.forEach(word => {
+            const chip = document.createElement('div');
+            chip.className = 'word-chip';
+            chip.textContent = word;
+            chip.onclick = () => {
+                if (word === correctOrder[currentPos]) {
+                    chip.classList.add('placed');
+                    target.appendChild(chip);
+                    currentPos++;
+                    updateScore(5);
+                    playTone('pop');
+                    if (currentPos === correctOrder.length) {
+                        const msg = `${g("بارك الله فيك يا", "بارك الله فيكِ يا")} ${heroName}! الإجابة الصحيحة: أنا وكافل اليتيم في الجنة كهاتين.`;
+                        setFeedback(msg, true, true);
+                        speakArabic(msg);
+                        showNextButton();
+                    }
+                } else {
+                    playTone('wrong');
+                    setFeedback(`${g("ركِّز يا", "ركِّزي يا")} ${heroName}، ما الكلمة التالية؟`, false);
+                }
+            };
+            pool.appendChild(chip);
+        });
+
+        wrap.appendChild(target);
+        wrap.appendChild(pool);
+        area.appendChild(wrap);
+    }
+
+    // المرحلة 6: سلسلة صح أم خطأ
+    function stage6_TrueFalseSeries(area) {
+        const tfQuestions = [
+            { svg: SVGs.family, q: "اسم والد النبي ﷺ هو عبد الله، واسم والدته آمنة بنت وهب.", ans: true, answerText: "الإجابة الصحيحة هي صح. اسم والد النبي هو عبد الله، واسم والدته آمنة بنت وهب." },
+            { svg: SVGs.greeting, q: "كفل النبي ﷺ بعد وفاة جده صديقه أبو بكر.", ans: false, answerText: "الإجابة الصحيحة هي خطأ. كفله عمه أبو طالب بعد وفاة جده." },
+            { svg: SVGs.sheep, q: "عمل النبي ﷺ في بداية حياته برعي الغنم في مكة المكرمة.", ans: true, answerText: "الإجابة الصحيحة هي صح. عمل النبي صلى الله عليه وسلم في بداية حياته برعي الغنم في مكة المكرمة." }
+        ];
+        let tfIdx = 0;
+        const subBtn = document.getElementById('sub-next-btn');
+
+        function renderTF() {
+            area.innerHTML = '';
+            subBtn.classList.add('hidden');
+            document.getElementById('feedback').innerHTML = '';
+
+            const current = tfQuestions[tfIdx];
+            document.getElementById('lesson-tag').textContent = "درس: اعتماده على نفسه";
+            document.getElementById('stage-type').textContent = `الجملة ${tfIdx + 1} من ${tfQuestions.length}`;
+            setQuestion(
+                `${g("حدد", "حددي")} هل العبارة التالية صحيحة أم خطأ يا ${heroName}:`,
+                `هل العبارة التالية صحيحة أم خطأ؟ ${current.q}`
+            );
+
+            const wrap = document.createElement('div');
+            wrap.className = 'slide-in';
+
+            const card = document.createElement('div');
+            card.className = 'tf-card';
+            card.innerHTML = `${current.svg}<span>${current.q}</span>`;
+            wrap.appendChild(card);
+
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+
+            const trueBtn = document.createElement('button');
+            trueBtn.className = 'option-btn center-opt'; trueBtn.innerHTML = `${SVGs.check}<span>صح</span>`;
+            const falseBtn = document.createElement('button');
+            falseBtn.className = 'option-btn center-opt'; falseBtn.innerHTML = `${SVGs.cross}<span>خطأ</span>`;
+
+            function handleAnswer(choice, btn) {
+                if (choice === current.ans) {
+                    btn.classList.add('correct');
+                    grid.querySelectorAll('button').forEach(b => b.disabled = true);
+                    updateScore(10);
+                    playTone('win');
+                    launchConfetti(35);
+                    const fullFeedback = `${g("أحسنت يا", "أحسنتِ يا")} ${heroName}! ${current.answerText}`;
+                    setFeedback(fullFeedback, true, true);
+                    speakArabic(fullFeedback);
+
+                    if (tfIdx + 1 < tfQuestions.length) {
+                        subBtn.textContent = `الجملة التالية (${tfIdx + 2} من ${tfQuestions.length}) ⬅️`;
+                        subBtn.classList.remove('hidden');
+                        subBtn.onclick = () => {
+                            playTone('next');
+                            tfIdx++;
+                            renderTF();
+                        };
+                    } else {
+                        setFeedback(`${g("بطل حقيقي يا", "بطلة حقيقية يا")} ${heroName}! ${g("أنهيت", "أنهيتِ")} التحدي الأخير بنجاح!`, true, true);
+                        document.getElementById('next-btn').textContent = "عرض النتيجة والتتويج 🏆";
+                        showNextButton();
+                    }
+                } else {
+                    btn.classList.add('wrong');
+                    playTone('wrong');
+                    const retry = `${g("فكّر مرة أخرى يا", "فكّري مرة أخرى يا")} ${heroName}!`;
+                    setFeedback(retry, false);
+                    speakArabic(retry);
+                }
+            }
+
+            trueBtn.onclick = () => handleAnswer(true, trueBtn);
+            falseBtn.onclick = () => handleAnswer(false, falseBtn);
+
+            grid.appendChild(trueBtn);
+            grid.appendChild(falseBtn);
+            wrap.appendChild(grid);
+            area.appendChild(wrap);
+        }
+
+        renderTF();
+    }
+
+    function nextStage() {
+        currentStage++;
+        if (currentStage < totalStages) {
+            playTone('next');
+            loadStage();
+        } else {
+            document.getElementById('progress-bar').style.width = '100%';
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            const titleMsg = `${g("يا سلام عليك يا بطل", "يا سلام عليكِ يا بطلة")} ${heroName}!`;
+            const bodyMsg = `${g("أنت بطل حقيقي ونجم ساطع في حديقة الخير! لقد جمعت", "أنتِ بطلة حقيقية ونجمة ساطعة في حديقة الخير! لقد جمعتِ")} ${score} نقطة وأتقنتَ جميع الدروس ببراعة!`;
+            document.getElementById('result-title').textContent = titleMsg;
+            document.getElementById('result-text').textContent = bodyMsg;
+            document.getElementById('final-score').textContent = score;
+            launchConfetti(120);
+            playTone('win');
+            speakArabic(`${titleMsg} ${bodyMsg}`);
+        }
+    }
+</script>
+
+</body>
+</html>
